@@ -784,6 +784,52 @@ def browse():
     return jsonify({'lib': lib_key, 'path': rel, 'dirs': dirs, 'files': files})
 
 
+@app.route('/tracks')
+def list_tracks():
+    """递归列出音乐库里的音频文件，附带标题/歌手/专辑/时长，供新前端一次性展示。"""
+    lib_key = (request.args.get('lib') or '').strip()
+    rel = (request.args.get('path') or '').strip()
+    try:
+        limit = max(1, min(int(request.args.get('limit') or 300), 1000))
+    except Exception:
+        limit = 300
+    try:
+        depth = max(0, min(int(request.args.get('depth') or 4), 6))
+    except Exception:
+        depth = 4
+    root = _lib_root(lib_key)
+    if not root:
+        return jsonify(error='unknown library'), 400
+    base = _safe_resolve(root, rel)
+    if base is None or not os.path.isdir(base):
+        return jsonify(error='invalid path'), 400
+    items = []
+    base_depth = base.rstrip(os.sep).count(os.sep)
+    for dirpath, dirnames, filenames in os.walk(base):
+        cur_depth = dirpath.rstrip(os.sep).count(os.sep) - base_depth
+        if cur_depth >= depth:
+            dirnames[:] = []
+        for fn in sorted(filenames):
+            ext = fn.rsplit('.', 1)[-1].lower() if '.' in fn else ''
+            if ext not in AUDIO_EXTS:
+                continue
+            fp = os.path.join(dirpath, fn)
+            relpath = os.path.relpath(fp, root).replace(os.sep, '/')
+            sub = os.path.relpath(dirpath, base).replace(os.sep, '/')
+            folder = '' if sub == '.' else sub.split('/')[0]
+            info = _extract_meta(fp)
+            items.append({
+                'lib': lib_key, 'path': relpath, 'name': fn, 'folder': folder,
+                'title': info.get('title') or _friendly_name(fp),
+                'artist': info.get('artist') or '',
+                'album': info.get('album') or '',
+                'duration': info.get('duration') or 0,
+            })
+            if len(items) >= limit:
+                return jsonify(items)
+    return jsonify(items)
+
+
 @app.route('/media')
 def media():
     lib_key = request.args.get('lib', '')

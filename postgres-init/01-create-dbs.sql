@@ -6,6 +6,10 @@
 --   2) 在 docker-compose.yml 里把该应用的 DATABASE_URL 指向 postgresql://myhome:<密码>@postgres:5432/<app>
 --   3) docker compose down && docker compose up -d --build  （仅首次建库需要重启；也可直接连库手动 CREATE DATABASE）
 
+-- 家庭运营数据（家务/账单/预算/维保/仓库/借出/设备/快递/学习/应急）
+SELECT 'CREATE DATABASE household'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'household')\gexec
+
 -- 网络收音机 / 音乐播放器（已合并为 music 应用）
 SELECT 'CREATE DATABASE music'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'music')\gexec

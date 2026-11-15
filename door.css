@@ -1,0 +1,599 @@
+/* ==========================================================================
+   door.css — 门口平板（玄关屏）
+   深松绿全屏 + 米白文字 + 陶土橙点睛；无侧栏，大字号，触控优先
+   复用 styles.css 的字体与设计变量
+   ========================================================================== */
+
+body.door{
+  margin: 0;
+  min-height: 100vh;
+  color: #f4eddd;
+  font-family: var(--font-body);
+  background:
+    radial-gradient(900px 520px at 88% -10%, rgba(189,95,59,.22), transparent 62%),
+    radial-gradient(760px 480px at 4% 104%, rgba(46,125,91,.20), transparent 60%),
+    #0f241d;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body.door::before{
+  opacity: .35;
+  background-image: radial-gradient(rgba(244,237,221,.18) .7px, transparent .7px);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.3), rgba(0,0,0,.06) 55%, rgba(0,0,0,.3));
+}
+
+.d-app{
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  min-height: 100vh;
+  height: 100vh;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 26px 30px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: filter .6s var(--ease);
+}
+@supports (height: 100dvh){
+  .d-app{ height: 100dvh; min-height: 100dvh; }
+}
+
+/* 夜间调光 */
+body.dim .d-app{ filter: brightness(.45) saturate(.85); }
+body.dim .d-top{ border-color: rgba(244,237,221,.06); }
+
+/* ---------- 顶部 ---------- */
+.d-top{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(244,237,221,.14);
+}
+
+.d-brand{
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: rgba(244,237,221,.42);
+}
+.d-top-left{ min-width: 0; }
+.d-clock-row{
+  display: flex;
+  align-items: flex-end;
+  gap: 26px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.d-time{
+  font-family: Georgia, "Songti SC", "STSong", "SimSun", serif;
+  font-size: clamp(64px, 8.6vw, 118px);
+  line-height: 1;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+  color: #f8f2e5;
+}
+.d-date{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 15px;
+  color: rgba(244,237,221,.66);
+  letter-spacing: .04em;
+}
+.d-date .d-dot{ opacity: .4; }
+
+/* 室外天气 */
+.d-weather{
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 0 9px 26px;
+  border-left: 1px solid rgba(244,237,221,.14);
+  min-width: 0;
+}
+.d-weather-icon{
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  border: 1px solid rgba(244,237,221,.18);
+  background: linear-gradient(155deg, rgba(244,237,221,.18), rgba(244,237,221,.04));
+  color: #f0c6ad;
+  box-shadow: inset 0 1px 0 rgba(244,237,221,.14);
+  transition: background .35s var(--ease), color .35s var(--ease), box-shadow .35s var(--ease), border-color .35s var(--ease);
+}
+.d-weather-icon svg{ width: 30px; height: 30px; stroke-width: 2; }
+
+/* 按天气类型着色：晴 / 多云 / 雨 / 雪 / 雷 / 雾霾 */
+.d-weather.is-sun .d-weather-icon{
+  color: #ffd27a;
+  border-color: rgba(255,210,122,.45);
+  background: linear-gradient(155deg, rgba(255,198,100,.4), rgba(255,198,100,.07));
+  box-shadow: 0 10px 30px -14px rgba(255,190,100,.75), inset 0 1px 0 rgba(255,236,190,.4);
+}
+.d-weather.is-sun .d-weather-now span{ color: #ffd27a; }
+.d-weather.is-cloud .d-weather-icon{
+  color: #e4ede9;
+  border-color: rgba(228,237,233,.32);
+  background: linear-gradient(155deg, rgba(228,237,233,.24), rgba(228,237,233,.05));
+  box-shadow: 0 10px 28px -16px rgba(210,226,220,.6);
+}
+.d-weather.is-cloud .d-weather-now span{ color: #dbe6e2; }
+.d-weather.is-rain .d-weather-icon{
+  color: #9fd3ef;
+  border-color: rgba(159,211,239,.42);
+  background: linear-gradient(155deg, rgba(94,158,205,.36), rgba(94,158,205,.08));
+  box-shadow: 0 10px 30px -14px rgba(110,175,220,.7);
+}
+.d-weather.is-rain .d-weather-now span{ color: #9fd3ef; }
+.d-weather.is-snow .d-weather-icon{
+  color: #d6eef9;
+  border-color: rgba(214,238,249,.4);
+  background: linear-gradient(155deg, rgba(160,210,235,.28), rgba(160,210,235,.06));
+  box-shadow: 0 10px 30px -14px rgba(170,215,240,.65);
+}
+.d-weather.is-snow .d-weather-now span{ color: #d6eef9; }
+.d-weather.is-storm .d-weather-icon{
+  color: #ffd76e;
+  border-color: rgba(255,215,110,.46);
+  background: linear-gradient(155deg, rgba(255,200,90,.34), rgba(90,80,120,.2));
+  box-shadow: 0 10px 32px -14px rgba(255,205,100,.7);
+}
+.d-weather.is-storm .d-weather-now span{ color: #ffd76e; }
+.d-weather.is-haze .d-weather-icon{
+  color: #dfd4b4;
+  border-color: rgba(223,212,180,.32);
+  background: linear-gradient(155deg, rgba(210,198,165,.24), rgba(210,198,165,.05));
+  box-shadow: 0 10px 28px -16px rgba(210,198,165,.5);
+}
+.d-weather.is-haze .d-weather-now span{ color: #dfd4b4; }
+.d-weather-body{ display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.d-weather-now{ display: flex; align-items: baseline; gap: 8px; }
+.d-weather-now b{
+  font-family: Georgia, var(--font-display);
+  font-size: 31px;
+  font-weight: 600;
+  line-height: 1;
+  color: #f8f2e5;
+  font-variant-numeric: tabular-nums;
+}
+.d-weather-now span{ font-size: 15px; letter-spacing: .04em; color: #f0c6ad; }
+.d-weather-meta{
+  font-size: 11.5px;
+  color: rgba(244,237,221,.55);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.d-weather-tip{ font-size: 11px; color: rgba(244,237,221,.42); margin-top: 1px; }
+.d-weather-src{
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: .06em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(244,237,221,.2);
+  color: rgba(244,237,221,.5);
+  transform: translateY(-2px);
+}
+
+.d-top-right{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  text-align: right;
+  max-width: 620px;
+}
+.d-greet{
+  font-family: var(--font-display);
+  font-size: 27px;
+  letter-spacing: .02em;
+  color: #f7f1e3;
+}
+.d-sum{
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(244,237,221,.58);
+}
+.d-env-row{
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.d-metric{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 118px;
+  padding: 7px 14px 7px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(244,237,221,.15);
+  background: rgba(244,237,221,.05);
+}
+.d-metric-icon{
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(224,151,111,.15);
+  color: #eda985;
+}
+.d-metric-icon svg{ width: 19px; height: 19px; }
+.d-metric--hum .d-metric-icon{ background: rgba(101,172,140,.17); color: #9ad3ba; }
+.d-metric--air .d-metric-icon{ background: rgba(203,195,150,.15); color: #ddd3a0; }
+.d-metric-text{
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1px 2px;
+  min-width: 0;
+}
+.d-metric-text b{
+  font-family: Georgia, var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.02;
+  color: #f8f2e5;
+  font-variant-numeric: tabular-nums;
+}
+.d-metric-text i{
+  font-style: normal;
+  font-size: 11px;
+  color: rgba(244,237,221,.5);
+}
+.d-metric-text small{
+  flex-basis: 100%;
+  margin-top: 3px;
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  color: rgba(244,237,221,.5);
+  white-space: nowrap;
+}
+.d-metric-text .d-air-tag{
+  flex-basis: 100%;
+  margin-top: 1px;
+}
+.d-air-tag{
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 0 5px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(101,172,140,.18);
+  color: #a9dcc5;
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: .04em;
+}
+
+.d-actions{ display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 4px; }
+.d-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 1px solid rgba(244,237,221,.2);
+  background: rgba(255,255,255,.055);
+  color: #f4eddd;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .12s;
+}
+.d-btn svg{ width: 16px; height: 16px; }
+.d-btn:hover{ background: rgba(255,255,255,.11); border-color: rgba(244,237,221,.32); }
+.d-btn:active{ transform: translateY(1px); }
+.d-btn--accent{
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff7f0;
+}
+.d-btn--accent:hover{ background: #a9502f; border-color: #a9502f; }
+.d-btn.is-on{ background: rgba(244,237,221,.16); border-color: rgba(244,237,221,.4); }
+
+/* ---------- 主网格 ---------- */
+.d-grid{
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.22fr .95fr .95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.d-card{
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(244,237,221,.14);
+  background:
+    linear-gradient(180deg, rgba(244,237,221,.075), rgba(244,237,221,.03));
+  box-shadow: 0 18px 50px -30px rgba(0,0,0,.8);
+}
+.d-card h2{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: #f7f1e3;
+}
+.d-sec{
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .18em;
+  color: #e0976f;
+  border: 1px solid rgba(224,151,111,.4);
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.d-scroll{
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: -6px;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244,237,221,.2) transparent;
+}
+.d-scroll::-webkit-scrollbar{ width: 5px; }
+.d-scroll::-webkit-scrollbar-thumb{ background: rgba(244,237,221,.16); border-radius: 999px; }
+
+/* ---------- 列表 ---------- */
+.d-list{ display: flex; flex-direction: column; }
+.d-item{
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 2px;
+  border-bottom: 1px solid rgba(244,237,221,.09);
+}
+.d-item:last-child{ border-bottom: 0; }
+.d-item-main{ flex: 1; min-width: 0; }
+.d-item-title{
+  font-size: 15px;
+  line-height: 1.45;
+  color: #f5efdf;
+  word-break: break-word;
+}
+.d-item-sub{
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(244,237,221,.48);
+  margin-top: 3px;
+}
+.d-item-aside{ flex: none; display: flex; align-items: center; gap: 6px; }
+
+.d-check{
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1px solid rgba(244,237,221,.35);
+  background: transparent;
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.d-check svg{ width: 13px; height: 13px; }
+.d-check:hover{ border-color: rgba(244,237,221,.65); }
+.d-check.on{ background: var(--primary); border-color: #4f9b7f; color: #f4eddd; }
+
+.d-tag{
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  background: rgba(244,237,221,.1);
+  color: rgba(244,237,221,.7);
+}
+.d-tag--warn{ background: rgba(224,151,111,.18); color: #f3bda2; }
+.d-tag--danger{ background: rgba(200,90,72,.22); color: #f5b4a7; }
+.d-tag--ok{ background: rgba(101,172,140,.18); color: #a9dcc5; }
+
+.d-empty{
+  padding: 14px 2px;
+  font-size: 12.5px;
+  color: rgba(244,237,221,.42);
+  line-height: 1.6;
+}
+
+/* ---------- 今天 ---------- */
+.d-block{ margin-top: 14px; }
+.d-subhead{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(244,237,221,.38);
+  margin: 16px 0 8px;
+}
+.d-subhead::after{
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(244,237,221,.1);
+}
+.d-chips{ display: flex; flex-wrap: wrap; gap: 6px; }
+.d-chip{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(244,237,221,.16);
+  font-size: 11.5px;
+  color: rgba(244,237,221,.72);
+}
+.d-chip b{ color: #f0c6ad; font-weight: 600; }
+
+.d-notice{
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border-left: 2px solid var(--accent);
+  background: rgba(189,95,59,.1);
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(244,237,221,.72);
+}
+.d-notice b{ display: block; color: #f7f1e3; font-size: 13px; margin-bottom: 3px; }
+
+/* ---------- 出门清单 ---------- */
+.d-list-head{
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: rgba(244,237,221,.55);
+}
+.d-list-head b{
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: #f7f1e3;
+  font-weight: 600;
+}
+.d-progress{
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(244,237,221,.12);
+  overflow: hidden;
+  margin: 10px 0 4px;
+}
+.d-progress span{
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f9b7f, #84c5a9);
+  transition: width .3s var(--ease);
+}
+.d-ready{
+  font-size: 12px;
+  color: #a9dcc5;
+  margin-top: 6px;
+}
+.d-footnote{
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(244,237,221,.1);
+  font-size: 11.5px;
+  color: rgba(244,237,221,.44);
+  line-height: 1.6;
+}
+
+/* ---------- 提醒 / 倒计时 ---------- */
+.d-cd{
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 2px;
+  border-bottom: 1px solid rgba(244,237,221,.09);
+}
+.d-cd:last-child{ border-bottom: 0; }
+.d-cd b{
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  color: #f0c6ad;
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.d-cd span{ font-size: 12px; color: rgba(244,237,221,.5); }
+.d-cd .d-cd-main{ flex: 1; min-width: 0; }
+.d-cd .d-cd-title{ font-size: 14px; color: #f2ecdf; }
+
+.d-bottom-chips{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(244,237,221,.1);
+}
+
+/* ---------- 底部 ---------- */
+.d-foot{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 11px;
+  color: rgba(244,237,221,.36);
+  border-top: 1px solid rgba(244,237,221,.1);
+  padding-top: 10px;
+}
+.d-foot b{ font-family: var(--font-mono); color: rgba(244,237,221,.55); font-weight: 400; }
+.d-foot a{
+  color: rgba(244,237,221,.6);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(244,237,221,.24);
+  padding-bottom: 2px;
+}
+.d-foot a:hover{ color: #f7f1e3; border-color: rgba(244,237,221,.6); }
+
+/* ---------- 平板竖屏 / 小屏 ---------- */
+@media (max-width: 1023px), (max-height: 699px){
+  .d-app{ padding: 22px 22px 14px; gap: 14px; height: auto; min-height: 100vh; }
+  .d-grid{ grid-template-columns: 1fr 1fr; flex: none; }
+  .d-card--wide{ grid-column: 1 / -1; }
+  .d-card{ min-height: 260px; }
+  .d-time{ font-size: clamp(56px, 12vw, 88px); }
+  .d-top{ flex-wrap: wrap; }
+  .d-top-right{ align-items: flex-start; text-align: left; max-width: none; }
+  .d-weather{ border-left: 0; padding-left: 0; padding-bottom: 0; }
+  .d-weather-meta{ white-space: normal; }
+  .d-env-row{ justify-content: flex-start; }
+  .d-actions{ justify-content: flex-start; }
+}
+
+@media (max-width: 700px){
+  .d-app{ padding: 18px 16px 12px; }
+  .d-grid{ grid-template-columns: 1fr; }
+  .d-card--wide{ grid-column: auto; }
+  .d-card{ min-height: 0; padding: 16px; }
+  .d-card h2{ font-size: 16px; }
+  .d-time{ font-size: 64px; }
+  .d-greet{ font-size: 22px; }
+  .d-btn{ padding: 0 12px; font-size: 12px; }
+  .d-foot{ flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+
+@media (orientation: portrait) and (min-width: 700px){
+  .d-time{ font-size: clamp(72px, 11vw, 104px); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .d-app{ transition: none; }
+  .d-progress span{ transition: none; }
+}

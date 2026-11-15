@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="MyHome 家庭应用中心 · 家庭编辑部风格交互原型">
+<meta name="theme-color" content="#16332b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316332b'/%3E%3Cpath d='M7 15 16 7l9 8' fill='none' stroke='%23f2ecdf' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9.5 14v10h13V14' fill='none' stroke='%23f2ecdf' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>MyHome · 家庭应用中心</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#/home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.6 12 3l9 7.6"/><path d="M5.4 9.4V21h13.2V9.4"/><path d="M9.6 21v-6.2h4.8V21"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">MyHome</span>
+        <span class="brand-sub">家庭应用中心</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="主导航"></nav>
+
+    <div class="sidebar-foot">
+      <div class="household">
+        <span class="avatar">王</span>
+        <span class="household-text">
+          <span class="hh-name">王家 · 三口之家</span>
+          <span class="hh-sub">杭州 · 本地模式</span>
+        </span>
+      </div>
+      <p class="sidebar-note" id="syncNote">数据仅存于本机浏览器 · 可在「管理应用」中重置演示数据</p>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <button class="icon-btn nav-toggle" id="navToggle" aria-label="打开导航">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="crumb" id="crumb">
+        <span class="crumb-group">概览</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-page">应用中心</span>
+      </div>
+      <div class="topbar-right">
+        <div class="member-switch" id="memberSwitch">
+          <span class="avatar member-avatar" id="memberAvatar">全</span>
+          <select id="memberSelect" aria-label="切换成员视角"></select>
+        </div>
+        <div class="gsearch" id="gsearch">
+          <span class="gsearch-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          </span>
+          <input id="gsearchInput" class="gsearch-input" type="search" placeholder="搜索应用、物品、账单…" autocomplete="off" aria-label="全局搜索">
+          <span class="gsearch-kbd">/</span>
+          <div class="gsearch-pop" id="gsearchPop" hidden></div>
+        </div>
+        <div class="today" id="today"></div>
+        <a class="topbar-door" href="door.html" title="返回门口平板" aria-label="返回门口平板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>
+          <span>门口屏</span>
+        </a>
+        <button class="icon-btn" id="manageBtn" aria-label="管理应用" title="管理应用">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+  <div class="nav-scrim" id="navScrim"></div>
+</div>
+
+<div class="modal-root" id="modalRoot"></div>
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+
+<script src="js/mock.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/apps/overview.js"></script>
+<script src="js/apps/misc.js"></script>
+<script src="js/apps/life.js"></script>
+<script src="js/apps/household.js"></script>
+<script src="js/apps/bills.js"></script>
+<script src="js/apps/chores.js"></script>
+<script src="js/apps/lending.js"></script>
+<script src="js/apps/warehouse.js"></script>
+<script src="js/apps/devices.js"></script>
+<script src="js/apps/budget.js"></script>
+<script src="js/apps/parcels.js"></script>
+<script src="js/apps/study.js"></script>
+<script src="js/apps/emergency.js"></script>
+<script src="js/apps/maintenance.js"></script>
+<script src="js/apps/library.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

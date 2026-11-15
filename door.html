@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f241d">
+<meta name="description" content="MyHome 门口平板 · 玄关信息屏">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f241d'/%3E%3Cpath d='M7 15 16 7l9 8' fill='none' stroke='%23f2ecdf' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9.5 14v10h13V14' fill='none' stroke='%23f2ecdf' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>门口平板 · MyHome</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="door.css">
+</head>
+<body class="door">
+<div class="d-app" id="dApp">
+
+  <header class="d-top">
+    <div class="d-top-left">
+      <div class="d-brand">MyHome · 门口</div>
+      <div class="d-clock-row">
+        <div class="d-time" id="clock">--:--</div>
+        <div class="d-weather" id="weather" title="演示天气数据，接入天气 API 后可实时更新"></div>
+      </div>
+      <div class="d-date">
+        <span id="dateText"></span>
+        <span class="d-dot">·</span>
+        <span id="weekdayText"></span>
+      </div>
+    </div>
+
+    <div class="d-top-right">
+      <div class="d-greet" id="greet">你好，王家</div>
+      <div class="d-sum" id="summary"></div>
+      <div class="d-env-row" id="env" aria-label="客厅环境"></div>
+      <div class="d-actions">
+        <button class="d-btn d-btn--accent" id="btnLeave" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4"/><path d="M10 8l4 4-4 4"/><path d="M14 12H3"/></svg>
+          我出门了
+        </button>
+        <button class="d-btn" id="btnNote" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z"/></svg>
+          门口留言
+        </button>
+        <button class="d-btn" id="btnDim" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <span id="dimLabel">夜间</span>
+        </button>
+        <button class="d-btn" id="btnFull" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <span id="fullLabel">全屏</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="d-grid">
+    <section class="d-card d-card--wide">
+      <h2><span class="d-sec">01</span>今天要做</h2>
+      <div class="d-scroll" id="todayBox"></div>
+    </section>
+
+    <section class="d-card">
+      <h2><span class="d-sec">02</span>出门清单</h2>
+      <div class="d-scroll" id="checklist"></div>
+      <div class="d-footnote" id="leaveInfo"></div>
+    </section>
+
+    <section class="d-card">
+      <h2><span class="d-sec">03</span>需要留意</h2>
+      <div class="d-scroll" id="reminders"></div>
+      <div class="d-bottom-chips" id="chips"></div>
+    </section>
+  </main>
+
+  <footer class="d-foot">
+    <span>数据每 60 秒自动刷新 · 上次同步 <b id="sync">--:--</b></span>
+    <a href="index.html">打开完整应用 →</a>
+  </footer>
+</div>
+
+<div class="modal-root" id="modalRoot"></div>
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+
+<script src="js/mock.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  /* 先拉取后端数据，再启动门口屏，避免先闪一屏演示数据 */
+  (window.Sync ? Sync.hydrate() : Promise.resolve(false)).then(function () {
+    var s = document.createElement("script");
+    s.src = "js/door.js";
+    document.body.appendChild(s);
+  });
+</script>
+</body>
+</html>

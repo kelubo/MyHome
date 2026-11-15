@@ -56,7 +56,7 @@ MyHome/
 ### 1. 集成模式（推荐在家用服务器上常驻）
 `docker-compose` 启动 nginx，统一入口：
 
-- `/` 或 `/portal/` → 门户仪表盘
+- `/` → 家庭应用中心（新前端）
 - `/apps/home/` → 家庭主页应用
 - `/apps/music/` → 音乐播放器（网络电台 + 本地/NAS 音乐库，含后端 API）
 - `/apps/wiki/` → 家用手册 Wiki（Markdown 知识库，含后端 API）
@@ -89,7 +89,7 @@ MyHome/
 
 ```bash
 docker-compose up -d
-# 浏览器访问 http://<本机IP>:8080
+# 浏览器访问 http://<本机IP>/（默认 80，可用 PORT 环境变量覆盖）
 ```
 
 > 所有带后端的应用共用**同一个 PostgreSQL 实例**（`postgres` 服务），每个应用一个独立 database（如音乐播放器用 `music`）做隔离。
@@ -124,11 +124,11 @@ docker compose up -d --build     # 在 amd64 机器上 → amd64 镜像；在 AR
 
 ```bash
 # 在仓库根目录
-python -m http.server 8080
-# 访问 http://localhost:8080/portal/   与   http://localhost:8080/apps/home/
+python -m http.server 8000
+# 访问 http://localhost:8000/   与   http://localhost:8000/apps/home/
 ```
 
-> 注意：门户通过 `fetch` 读取 `apps.json`，请用 HTTP 服务访问，不要直接以 `file://` 打开 `portal/index.html`。
+> 注意：前端是纯静态页面，请用 HTTP 服务访问，不要直接以 `file://` 打开 `index.html`。
 
 ### 音乐播放器：本地音乐 / NAS 音乐 / 电台
 
@@ -386,7 +386,7 @@ python -m http.server 8080
 - 一台 **Linux 主机**（x86_64 或 ARM/aarch64 均可：树莓派、ARM NAS、Apple Silicon 都支持）。
 - 已安装 **Docker Engine + Docker Compose v2**（命令是 `docker compose`，不是旧版 `docker-compose`）。
 - 端口占用：
-  - 宿主 **8080** → 容器 80：门户与反向代理统一入口（所有应用都走这里）。
+  - 宿主 **80**（可用 `PORT` 环境变量覆盖）→ 容器 80：家庭应用中心与反向代理统一入口（所有应用都走这里）。
   - 宿主 **5432** → 容器 5432：**PostgreSQL**，仅供内网/本机使用，切勿对公网开放。
 - 磁盘：预留约 2 GB（镜像 + 初始数据）。
 
@@ -400,7 +400,7 @@ docker compose up -d --build
 
 - 首次构建会编译**各应用后端镜像（含 portal-api）+ portal + nginx**，第一次较慢（几分钟到十几分钟，取决于机器与网络）。
 - 构建完成后，`postgres-init` 脚本会自动建库；各 api 首次启动写入示例数据。
-- 等待约 10~30 秒让数据库就绪，然后浏览器访问 `http://<主机IP>:8080/`。
+- 等待约 10~30 秒让数据库就绪，然后浏览器访问 `http://<主机IP>/`。
 - 门户应显示 **31 个应用卡片**，点进去即可使用。
 
 > 所有应用都依赖后端 API（除 `home` 是纯静态）。直接双击打开某个 `index.html` 会因连不上后端而在页面顶部报错——**必须走 `docker compose` 集成模式**。
@@ -472,7 +472,7 @@ cat backups/db-<时间戳>.sql   | docker compose exec -T -e PGPASSWORD="$POSTGR
 
 ### 外部 / 公网访问（安全）
 
-- 内网访问直接用 `http://<IP>:8080`（确保 8080 在家庭网络可达）。
+- 内网访问直接用 `http://<IP>/`（确保 80 端口在家庭网络可达）。
 - **如需从外网访问，务必套一层 HTTPS 反向代理**（Caddy / Nginx Proxy Manager / Traefik 均可），并启用认证（Basic Auth、客户端证书，或前置一个 SSO）。
 - 🔒 **强烈建议：家庭密码箱（vault）不要暴露在公网**；即便内网也只在受信任设备访问。vault 页面本身也带安全提示。
 - 防火墙：**5432（PostgreSQL）只对内网开放**，不要对公网放行。

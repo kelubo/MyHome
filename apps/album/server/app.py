@@ -299,6 +299,12 @@ def upload_photos():
         return jsonify(error='no file'), 400
     os.makedirs(PHOTO_DIR, exist_ok=True)
     os.makedirs(THUMB_DIR, exist_ok=True)
+    cover_set = False
+    if album_id:
+        album = Album.query.get(album_id)
+        cover_set = bool(album and album.cover_id)
+    else:
+        album = None
     ids = []
     for f in files:
         if not f.filename:
@@ -323,6 +329,11 @@ def upload_photos():
                    camera=ex['camera'] or '')
         db.session.add(ph)
         db.session.commit()
+        # 相册还没有封面时，用第一张上传的照片当封面
+        if album and not cover_set:
+            album.cover_id = ph.id
+            db.session.commit()
+            cover_set = True
         ids.append(ph.id)
     if not ids:
         return jsonify(error='没有可上传的图片（支持 jpg/png/gif/webp/bmp）'), 400

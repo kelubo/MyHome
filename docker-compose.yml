@@ -114,11 +114,25 @@ services:
     networks:
       - home
 
+  # ── 家庭运营数据后端（家务/账单/预算/维保/仓库/借出/设备/快递/学习/应急） ──
+  household-api:
+    build: ./apps/household/server
+    container_name: myhome-household-api
+    environment:
+      DATABASE_URL: postgresql://myhome:${POSTGRES_PASSWORD}@postgres:5432/household
+    expose:
+      - "5000"
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    networks:
+      - home
+
   portal:
     image: nginx:alpine
     container_name: myhome-portal
     ports:
-      - "8080:80"
+      - "${PORT:-80}:80"
     volumes:
       - ./:/usr/share/nginx/html:ro
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
@@ -133,6 +147,7 @@ services:
       - board-api
       - docs-api
       - subs-api
+      - household-api
       - tasks-api
       - health-api
       - recipes-api
