@@ -1,7 +1,14 @@
 /*
- * 硫化氢监测装置 - ESP32 WiFi版本
- * 版本: v1.0
- * 日期: 2026-04-29
+ * 硫哨（SulfSentry）· 硫化氢监测装置 - ESP32 WiFi 版
+ * 型号: GS-H2S-01 | 系列: 气哨 GasSentry
+ * 主机名: gassentry-h2s01
+ * MQTT 主题: gassentry/h2s01/telemetry
+ * 版本: v1.1
+ * 日期: 2026-12-31
+ *
+ * 报警阈值依据 GBZ 2.1-2019（MAC 10 mg/m3）与 GBZ/T 259-2014
+ * （低报 10 mg/m3 ≈ 7.0 ppm，高报 50 mg/m3 ≈ 35.0 ppm）。
+ * MQ-136 为半导体传感器，仅作辅助预警，不可作为人身防护唯一依据。
  *
  * 功能：
  * - 实时监测H2S浓度
@@ -26,7 +33,9 @@ const char* password = "YOUR_WIFI_PASSWORD";
 // MQTT配置
 const char* mqtt_server = "mqtt.example.com";
 const int mqtt_port = 1883;
-const char* mqtt_topic = "home/h2s";
+const char* mqtt_topic = "gassentry/h2s01/telemetry";
+const char* device_name = "gassentry-h2s01";
+const char* device_model = "GS-H2S-01";
 
 // 引脚定义
 #define H2S_SENSOR_PIN 34        // MQ-136传感器模拟引脚
@@ -36,9 +45,9 @@ const char* mqtt_topic = "home/h2s";
 #define LED_RED 21               // 红色LED
 #define BUTTON_PIN 22            // 按键引脚
 
-// 报警阈值 (ppm)
-#define THRESHOLD_WARNING 10.0
-#define THRESHOLD_DANGER 20.0
+// 报警阈值 (ppm)，依据见文件头；静音只屏蔽低报蜂鸣器
+#define THRESHOLD_WARNING 7.0    // 低报：10 mg/m3 (MAC)
+#define THRESHOLD_DANGER 35.0    // 高报：50 mg/m3
 
 // 显示配置
 #define SCREEN_WIDTH 128
@@ -111,7 +120,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
 void reconnectMQTT() {
     while (!mqttClient.connected()) {
         Serial.print("连接MQTT服务器...");
-        String clientId = "H2S-Monitor-";
+        String clientId = String(device_name) + "-";
         clientId += String(WiFi.localIP());
 
         if (mqttClient.connect(clientId.c_str())) {
@@ -141,14 +150,14 @@ void initWebServer() {
  * 网页根目录
  */
 void handleRoot() {
-    String html = "<html><head><meta charset='utf-8'><title>H2S监测</title>";
+    String html = "<html><head><meta charset='utf-8'><title>硫哨 SulfSentry</title>";
     html += "<style>body{font-family:Arial;padding:20px;}";
     html += ".card{background:#f0f0f0;padding:20px;margin:10px 0;border-radius:10px;}";
     html += ".value{font-size:48px;color:#333;}";
     html += ".safe{color:green;}.warn{color:orange;}.danger{color:red;}";
     html += "button{padding:10px 20px;font-size:16px;margin:5px;}";
     html += "</style></head><body>";
-    html += "<h1>🏠 硫化氢监测装置</h1>";
+    html += "<h1>硫哨 SulfSentry (GS-H2S-01)</h1>";
     html += "<div class='card'>";
     html += "<div>H2S浓度</div>";
     html += "<div class='value' id='h2s'>" + String(h2sConcentration, 2) + " ppm</div>";
@@ -156,7 +165,7 @@ void handleRoot() {
     html += "</div>";
     html += "<div class='card'>";
     html += "<p>温度: " + String(temperature, 1) + " °C</p>";
-    html += "<p>报警状态: " + String(alarmMuted ? "静音" : "正常") + "</p>";
+    html += "<p>报警状态: " + String(alarmMuted ? "低报静音" : "正常") + "</p>";
     html += "<p>WiFi: " + String(WiFi.SSID()) + " (" + String(WiFi.RSSI()) + " dBm)</p>";
     html += "<p>运行时间: " + String(millis() / 1000) + " 秒</p>";
     html += "</div>";
@@ -178,6 +187,7 @@ void handleRoot() {
  */
 void handleData() {
     String json = "{";
+    json += "\"device\":\"" + String(device_name) + "\",";
     json += "\"h2s\":" + String(h2sConcentration, 2) + ",";
     json += "\"temperature\":" + String(temperature, 1) + ",";
     json += "\"status\":\"" + getStatusText() + "\",";
@@ -192,6 +202,7 @@ void handleData() {
  */
 void handleStatus() {
     String json = "{";
+    json += "\"device\":\"" + String(device_name) + "\",";
     json += "\"wifi_rssi\":" + String(WiFi.RSSI()) + ",";
     json += "\"wifi_ssid\":\"" + String(WiFi.SSID()) + "\",";
     json += "\"ip\":\"" + WiFi.localIP().toString() + "\",";
@@ -217,23 +228,16 @@ void handleControl() {
  * 获取状态文本
  */
 String getStatusText() {
-    if (h2sConcentration >= THRESHOLD_DANGER) return "<span class='danger'>⚠️ 危险</span>";
-    if (h2sConcentration >= THRESHOLD_WARNING) return "<span class='warn'>⚡ 警告</span>";
-    return "<span class='safe'>✅ 安全</span>";
+    if (h2sConcentration >= THRESHOLD_DANGER) return "<span class='danger'>高报（危险）</span>";
+    if (h2sConcentration >= THRESHOLD_WARNING) return "<span class='warn'>低报（警告）</span>";
+    return "<span class='safe'>正常</span>";
 }
 
 /*
  * 检查报警
+ * LED 始终反映真实浓度；静音仅屏蔽低报蜂鸣器，高报不可静音。
  */
 void checkAlarm() {
-    if (alarmMuted) {
-        digitalWrite(LED_GREEN, HIGH);
-        digitalWrite(LED_YELLOW, LOW);
-        digitalWrite(LED_RED, LOW);
-        digitalWrite(BUZZER_PIN, LOW);
-        return;
-    }
-
     if (h2sConcentration >= THRESHOLD_DANGER) {
         digitalWrite(LED_GREEN, LOW);
         digitalWrite(LED_YELLOW, LOW);
@@ -244,10 +248,14 @@ void checkAlarm() {
         digitalWrite(LED_GREEN, LOW);
         digitalWrite(LED_YELLOW, HIGH);
         digitalWrite(LED_RED, LOW);
-        static unsigned long lastBeep = 0;
-        if (millis() - lastBeep > 500) {
-            digitalWrite(BUZZER_PIN, !digitalRead(BUZZER_PIN));
-            lastBeep = millis();
+        if (alarmMuted) {
+            digitalWrite(BUZZER_PIN, LOW);
+        } else {
+            static unsigned long lastBeep = 0;
+            if (millis() - lastBeep > 500) {
+                digitalWrite(BUZZER_PIN, !digitalRead(BUZZER_PIN));
+                lastBeep = millis();
+            }
         }
     }
     else {
@@ -268,7 +276,7 @@ void updateDisplay() {
     // 标题
     display.setTextSize(1);
     display.setCursor(0, 0);
-    display.println("H2S Monitor v1.0");
+    display.println("SulfSentry v1.1");
 
     // H2S浓度
     display.setTextSize(2);
@@ -281,7 +289,7 @@ void updateDisplay() {
     display.setCursor(0, 40);
     if (h2sConcentration >= THRESHOLD_DANGER) display.println("!! DANGER !!");
     else if (h2sConcentration >= THRESHOLD_WARNING) display.println("! WARNING !");
-    else display.println("SAFE");
+    else display.println("NORMAL");
 
     // WiFi状态
     display.setCursor(0, 52);
@@ -306,10 +314,17 @@ void publishMQTT() {
     mqttClient.loop();
 
     if (millis() - lastMqttPublish > 30000) { // 30秒发布一次
+        String alarmLevel = "normal";
+        if (h2sConcentration >= THRESHOLD_DANGER) alarmLevel = "high";
+        else if (h2sConcentration >= THRESHOLD_WARNING) alarmLevel = "low";
+
         String payload = "{";
+        payload += "\"device\":\"" + String(device_name) + "\",";
+        payload += "\"model\":\"" + String(device_model) + "\",";
         payload += "\"h2s\":" + String(h2sConcentration, 2) + ",";
         payload += "\"temperature\":" + String(temperature, 1) + ",";
-        payload += "\"alarm\":" + String(alarmMuted ? "muted" : "normal");
+        payload += "\"alarm\":\"" + alarmLevel + "\",";
+        payload += "\"alarm_muted\":" + String(alarmMuted ? "true" : "false");
         payload += "}";
 
         mqttClient.publish(mqtt_topic, payload.c_str());
@@ -356,7 +371,7 @@ void setup() {
     // 初始化Web服务器
     initWebServer();
 
-    Serial.println("H2S监测装置初始化完成");
+    Serial.println("硫哨 SulfSentry (GS-H2S-01) 初始化完成");
 }
 
 /*
